@@ -1,0 +1,22 @@
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration and secrets
+**/application-local.properties
+**/application-secret.properties
+
+# Java / Maven
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
