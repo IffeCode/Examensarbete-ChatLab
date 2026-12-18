@@ -63,6 +63,21 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- LangChain4j integration för local Ollama AI models -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-ollama</artifactId>
+            <version>1.25.0</version>
+        </dependency>
+
+        <!-- LangChain4j integration för Google Gemini AI -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-google-ai-gemini</artifactId>
+            <version>1.25.0</version>
+        </dependency>
+
     </dependencies>
 
     <build>
