@@ -15,7 +15,7 @@ public class OllamaProvider implements AIProvider{
 
     public OllamaProvider(
             @Value("${ollama.base-url:http://localhost:11434}") String baseUrl,
-            @Value("${ollama.model:qwen3.5:4b}") String modelName) {
+            @Value("${ollama.model:qwen3.5:2b}") String modelName) {
 
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
