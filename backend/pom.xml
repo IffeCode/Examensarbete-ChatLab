@@ -64,20 +64,19 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- LangChain4j integration för local Ollama AI models -->
+        <!-- LangChain4j integration för Ollama med Spring Boot 4 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-ollama</artifactId>
-            <version>1.25.0</version>
+            <artifactId>langchain4j-ollama-spring-boot4-starter</artifactId>
+            <version>1.25.0-beta35</version>
         </dependency>
 
-        <!-- LangChain4j integration för Google Gemini AI -->
+        <!-- LangChain4j integration för Google Gemini med Spring Boot 4 -->
         <dependency>
             <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-google-ai-gemini</artifactId>
-            <version>1.25.0</version>
+            <artifactId>langchain4j-google-ai-gemini-spring-boot4-starter</artifactId>
+            <version>1.25.0-beta35</version>
         </dependency>
-
     </dependencies>
 
     <build>

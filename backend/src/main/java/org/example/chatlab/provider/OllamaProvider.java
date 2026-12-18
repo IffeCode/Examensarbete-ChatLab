@@ -1,6 +1,7 @@
 package org.example.chatlab.provider;
 
 
+import dev.langchain4j.model.ollama.OllamaChatModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -10,17 +11,14 @@ import java.util.Map;
 @Component
 public class OllamaProvider implements AIProvider{
 
-    private final RestClient restClient;
+    private final OllamaChatModel chatModel;
     private final String modelName;
 
     public OllamaProvider(
-            @Value("${ollama.base-url:http://localhost:11434}") String baseUrl,
-            @Value("${ollama.model:qwen3.5:2b}") String modelName) {
+            OllamaChatModel chatModel,
+            @Value("${langchain4j.ollama.chat-model.model-name}") String modelName) {
 
-        this.restClient = RestClient.builder()
-                .baseUrl(baseUrl)
-                .build();
-
+        this.chatModel = chatModel;
         this.modelName = modelName;
     }
 
@@ -37,21 +35,7 @@ public class OllamaProvider implements AIProvider{
     @Override
     public String generateResponse(String prompt) {
 
-        Map<?, ?> response = restClient.post()
-                .uri("/api/generate")
-                .body(Map.of(
-                        "model", modelName,
-                        "prompt", prompt,
-                        "stream", false
-                ))
-                .retrieve()
-                .body(Map.class);
-
-        if (response == null || response.get("response") == null) {
-            throw new IllegalStateException("Ollama returned an empty response");
-        }
-
-        return response.get("response").toString();
+        return chatModel.chat(prompt);
     }
 
 
