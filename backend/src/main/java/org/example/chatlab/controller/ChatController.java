@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.example.chatlab.dto.ChatRequest;
 import org.example.chatlab.dto.ChatResponse;
 import org.example.chatlab.provider.AIProvider;
+import org.example.chatlab.provider.AIProviderFactory;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,14 +15,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/chat")
 public class ChatController {
 
-    private final AIProvider provider;
+    //Ansvarar för att välja rätt AI-levenratör
+    private final AIProviderFactory providerFactory;
 
-    public ChatController(AIProvider provider) {
-        this.provider = provider;
+    //Injicerar fabriken automatiskt via konstruktorn
+    public ChatController(AIProviderFactory providerFactory) {
+        this.providerFactory = providerFactory;
     }
 
     @PostMapping
     public ChatResponse sendMessage(@Valid @RequestBody ChatRequest chatRequest) {
+
+        AIProvider provider = providerFactory.getProvider(chatRequest.getProvider());
 
         String response = provider.generateResponse(chatRequest.getMessage());
 
