@@ -1,6 +1,7 @@
 package org.example.chatlab.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class ChatRequest {
@@ -13,11 +14,21 @@ public class ChatRequest {
     @Size(max = 10000, message = "Message cannot exceed 10000 characters!")
     private String message;
 
+    @NotBlank(message = "Provider cannot be empty!")
+    //Pattern - tillåter endast Ollama och Gemini
+    @Pattern(regexp = "(?i)^(ollama|gemini)$",
+            message = "Provider must be either ollama or gemini!")
+    private String provider;
+
+
+    // Tom konstruktor som behövs för att Spring ska kunna skapa objektet från JSON.
     public ChatRequest() {
     }
 
-    public ChatRequest(String message) {
+    // Konstruktor för att skapa en request med meddelande och leverantör.
+    public ChatRequest(String message, String provider) {
         this.message = message;
+        this.provider = provider;
     }
 
     public String getMessage() {
@@ -26,5 +37,13 @@ public class ChatRequest {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+
+    public void setProvider(String provider) {
+        this.provider = provider;
     }
 }
