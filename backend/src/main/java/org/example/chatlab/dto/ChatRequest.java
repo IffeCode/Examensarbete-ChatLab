@@ -16,8 +16,8 @@ public class ChatRequest {
 
     @NotBlank(message = "Provider cannot be empty!")
     //Pattern - tillåter endast Ollama och Gemini
-    @Pattern(regexp = "(?i)^(ollama|gemini|groq)$",
-            message = "Provider must be either ollama, gemini or groq!")
+    @Pattern(regexp = "(?i)^(ollama|groq)$",
+            message = "Provider must be either ollama or groq!")
     private String provider;
 
 

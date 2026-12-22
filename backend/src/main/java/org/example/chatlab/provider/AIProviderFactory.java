@@ -13,13 +13,11 @@ public class AIProviderFactory {
     //Injicerar de två registreade AI-leverantörerna
     public AIProviderFactory(
             OllamaProvider ollamaProvider,
-            GeminiProvider geminiProvider,
             GroqProvider groqProvider) {
 
         // Kopplar användarens val till rätt AI-leverantör.
         this.providers = Map.of(
                 "ollama", ollamaProvider,
-                "gemini", geminiProvider,
                 "groq", groqProvider
         );
     }
