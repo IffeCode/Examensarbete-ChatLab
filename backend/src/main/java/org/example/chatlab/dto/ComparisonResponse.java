@@ -8,10 +8,10 @@ public class ComparisonResponse {
     private boolean comparison;
 
     //Innehåller resultaten från båda AI-leverantörerna
-    private List<ComparisonResponse> results;
+    private List<ComparisonResult> results;
 
 
-    public ComparisonResponse(List<ComparisonResponse> results) {
+    public ComparisonResponse(List<ComparisonResult> results) {
         this.comparison = true;
         this.results = results;
     }
@@ -20,7 +20,7 @@ public class ComparisonResponse {
         return comparison;
     }
 
-    public List<ComparisonResponse> getResults() {
+    public List<ComparisonResult> getResults() {
         return results;
     }
 
