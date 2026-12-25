@@ -38,6 +38,16 @@ public class ComparisonService {
         ComparisonResult groqResult = groqFuture.join();
         ComparisonResult ollamaResult = ollamaFuture.join();
 
+        //Kontrollerar om båda leverantörer misslyckas
+        if (groqResult.getError() !=null && ollamaResult.getError() !=null) {
+
+            //Om - avbrytjämförelse om ingen AI-levenrantör kunde svara
+            throw new IllegalStateException(
+                    "Both AI providers are currently unavailable!"
+            );
+
+        }
+
         //Samlar resultaten i en gemensam respons
         return new ComparisonResponse(List.of(groqResult, ollamaResult));
 
