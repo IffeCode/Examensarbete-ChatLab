@@ -27,33 +27,41 @@ public class ComparisonService {
         AIProvider ollama =  providerFactory.getProvider("ollama");
 
         // Startar Ollamas svarsgenerering parallellt i en separat tråd.
-        CompletableFuture<String> groqFuture =
-                CompletableFuture.supplyAsync(() -> groq.generateResponse(prompt));
+        CompletableFuture<ComparisonResult> groqFuture =
+                CompletableFuture.supplyAsync(() -> generateResult(groq, prompt);
 
         // Startar Ollamas svarsgenerering parallellt i en separat tråd.
-        CompletableFuture<String> ollamaFuture =
-                CompletableFuture.supplyAsync(() -> ollama.generateResponse(prompt));
+        CompletableFuture<ComparisonResult> ollamaFuture =
+                CompletableFuture.supplyAsync(() -> generateResult(ollama, prompt);
 
         //Väntar på att båda agenterna blir klara
-        String groqResponse = groqFuture.join();
-        String ollamaResponse = ollamaFuture.join();
-
-        //Skapar ett separat resultat för respektive AI-agent
-        ComparisonResult groqResult = new ComparisonResult(
-                groq.getProviderName(),
-                groq.getModelName(),
-                groqResponse
-        );
-
-        ComparisonResult ollamaResult = new ComparisonResult(
-                ollama.getProviderName(),
-                ollama.getModelName(),
-                ollamaResponse
-        );
+        ComparisonResult groqResult = groqFuture.join();
+        ComparisonResult ollamaResult = ollamaFuture.join();
 
         //Samlar resultaten i en gemensam respons
         return new ComparisonResponse(List.of(groqResult, ollamaResult));
 
+    }
+
+    private ComparisonResult generateResult(AIProvider provider, String prompt){
+
+        try{
+            String response = provider.generateResponse(prompt);
+
+            return new ComparisonResult(
+                    provider.getProviderName(),
+                    provider.getModelName(),
+                    response
+            );
+        } catch (Exception ex){
+
+            return new ComparisonResult(
+                    provider.getProviderName(),
+                    provider.getModelName(),
+                    null,
+                    "AI provider is currently unavailable!"
+            );
+        }
     }
 
 
