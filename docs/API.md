@@ -157,5 +157,3 @@ If only one provider fails, the comparison endpoint returns the successful respo
 - PostgreSQL
 - Groq API
 - Ollama
-- React
-- TypeScript
