@@ -28,11 +28,11 @@ public class ComparisonService {
 
         // Startar Ollamas svarsgenerering parallellt i en separat tråd.
         CompletableFuture<ComparisonResult> groqFuture =
-                CompletableFuture.supplyAsync(() -> generateResult(groq, prompt);
+                CompletableFuture.supplyAsync(() -> generateResult(groq, prompt));
 
         // Startar Ollamas svarsgenerering parallellt i en separat tråd.
         CompletableFuture<ComparisonResult> ollamaFuture =
-                CompletableFuture.supplyAsync(() -> generateResult(ollama, prompt);
+                CompletableFuture.supplyAsync(() -> generateResult(ollama, prompt));
 
         //Väntar på att båda agenterna blir klara
         ComparisonResult groqResult = groqFuture.join();
