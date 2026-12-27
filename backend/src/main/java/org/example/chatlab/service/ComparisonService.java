@@ -51,12 +51,12 @@ public class ComparisonService {
         if (groqResult.getError() == null && ollamaResult.getError() ==null) {
 
             ComparisonResult originalGroqResult = groqResult;
-            ComparisonResult originalOlamaResult = ollamaResult;
+            ComparisonResult originalOllamaResult = ollamaResult;
 
             //Groq kollar över Ollamas svar
             CompletableFuture<ComparisonResult> groqReviewFuture =
                     CompletableFuture.supplyAsync(() ->
-                            generateReview(groq, prompt, originalOlamaResult));
+                            generateReview(groq, prompt, originalOllamaResult));
 
             //Ollama kollar över Groqs svar
             CompletableFuture<ComparisonResult> ollamaReviewFuture =
