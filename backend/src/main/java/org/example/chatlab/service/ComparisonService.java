@@ -48,6 +48,25 @@ public class ComparisonService {
 
         }
 
+        if (groqResult.getError() == null && ollamaResult.getError() ==null) {
+
+            ComparisonResult originalGroqResult = groqResult;
+            ComparisonResult originalOlamaResult = ollamaResult;
+
+            //Groq kollar över Ollamas svar
+            CompletableFuture<ComparisonResult> groqReviewFuture =
+                    CompletableFuture.supplyAsync(() ->
+                            generateReview(groq, prompt, originalOlamaResult));
+
+            //Ollama kollar över Groqs svar
+            CompletableFuture<ComparisonResult> ollamaReviewFuture =
+                    CompletableFuture.supplyAsync(() ->
+                            generateReview(ollama, prompt, originalGroqResult));
+
+            groqResult = groqReviewFuture.join();
+            ollamaResult = ollamaReviewFuture.join();
+        }
+
         //Samlar resultaten i en gemensam respons
         return new ComparisonResponse(List.of(groqResult, ollamaResult));
 
@@ -74,5 +93,56 @@ public class ComparisonService {
         }
     }
 
+    private ComparisonResult generateReview(
+            AIProvider reviewer,
+            String originalPrompt,
+            ComparisonResult resultReview){
 
+        try{
+
+            String reviewPrompt = """
+                    You are reviewing another AI agent's response.
+
+                    Original user question:
+                    %s
+
+                    Response from the other AI agent:
+                    %s
+
+                    Evaluate the response based on:
+                    - Accuracy
+                    - Relevance to the original question
+                    - Clarity
+                    - Completeness
+
+                    Identify strengths and weaknesses.
+                    Point out any factual mistakes or missing information.
+                    Be objective and constructive.
+
+                    Provide your review in a clear and structured format.
+                    """.formatted(originalPrompt, resultReview.getResponse());
+
+            String review = reviewer.generateResponse(reviewPrompt);
+
+            return new ComparisonResult(
+                    resultReview.getProvider(),
+                    resultReview.getModel(),
+                    resultReview.getResponse(),
+                    resultReview.getError(),
+                    review,
+                    null
+            );
+
+        } catch (Exception ex){
+            return new ComparisonResult(
+                    resultReview.getProvider(),
+                    resultReview.getModel(),
+                    resultReview.getResponse(),
+                    resultReview.getError(),
+                    null,
+                    "AI review is currently unavailable!"
+            );
+        }
+
+    }
 }
