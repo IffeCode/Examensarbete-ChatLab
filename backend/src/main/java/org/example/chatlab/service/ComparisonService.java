@@ -4,6 +4,8 @@ import org.example.chatlab.dto.ComparisonResponse;
 import org.example.chatlab.dto.ComparisonResult;
 import org.example.chatlab.provider.AIProvider;
 import org.example.chatlab.provider.AIProviderFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,6 +16,8 @@ public class ComparisonService {
 
     //Ansvarar för att hämta rätt AI-leverantör
     private final AIProviderFactory providerFactory;
+
+    private static final Logger logger = LoggerFactory.getLogger(ComparisonService.class);
 
     //Injicerar fabriken via konstruktorn
     public ComparisonService(AIProviderFactory providerFactory) {
@@ -134,6 +138,15 @@ public class ComparisonService {
             );
 
         } catch (Exception ex){
+
+            //Skriver ut vilken agent som misslyckades
+            logger.error(
+                    "AI review failed for provider: {}. Reason: {}",
+                    reviewer.getProviderName(),
+                    ex.getMessage(),
+                    ex
+            );
+
             return new ComparisonResult(
                     resultReview.getProvider(),
                     resultReview.getModel(),
