@@ -1,3 +1,4 @@
+
 package org.example.chatlab.dto;
 
 public class ComparisonResult {
@@ -8,42 +9,24 @@ public class ComparisonResult {
 
     private String response;
 
-    //Felmeddelande om AI-agenten inte kunde generera ett svar
+    // Felmeddelande om AI-agenten inte kunde generera ett svar
     private String error;
 
-    private String review;
-
-    private String reviewError;
-
-    // Konstruktor som skapar ett komplett resultat från en AI-agent. Vid lyckad svar
+    // Konstruktor för ett lyckat resultat från en AI-agent
     public ComparisonResult(String provider, String model, String response) {
         this.provider = provider;
         this.model = model;
         this.response = response;
         this.error = null;
-        this.review = null;
-        this.reviewError = null;
     }
 
-    //Konstruktor för ett misslyckat aI-resultat
+    // Konstruktor för ett misslyckat resultat från en AI-agent
     public ComparisonResult(String provider, String model,
                             String response, String error) {
         this.provider = provider;
         this.model = model;
         this.response = response;
         this.error = error;
-        this.review = null;
-        this.reviewError = null;
-    }
-
-    public ComparisonResult(String provider, String model, String response,
-                            String error, String review, String reviewError) {
-        this.provider = provider;
-        this.model = model;
-        this.response = response;
-        this.error = error;
-        this.review = review;
-        this.reviewError = reviewError;
     }
 
     public String getProvider() {
@@ -60,13 +43,5 @@ public class ComparisonResult {
 
     public String getError() {
         return error;
-    }
-
-    public String getReview() {
-        return review;
-    }
-
-    public String getReviewError() {
-        return reviewError;
     }
 }
