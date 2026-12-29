@@ -2,6 +2,8 @@ package org.example.chatlab.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 public class Message {
 
@@ -16,13 +18,29 @@ public class Message {
     @JoinColumn(name = "conversation_id", nullable = false)
     private Conversation conversation;
 
+    // Anger om meddelandet kommer från användaren eller AI-agenten
     private String role;
 
     //TEXT - get innehållet utrymme för längre AI-svar
     @Column(columnDefinition = "TEXT")
     private String content;
 
+    //Anger vilken AI-leverantör som genererade svaret
+    private String provider;
+
+    //Anger vilken AI-modell som genererade svaret
+    private String model;
+
+    // Sparar tidpunkten då meddelandet skapades
+    private LocalDateTime created_at;
+
+
     public Message() {
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        created_at = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -51,5 +69,29 @@ public class Message {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+
+    public void setProvider(String provider) {
+        this.provider = provider;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    public LocalDateTime getCreated_at() {
+        return created_at;
     }
 }
