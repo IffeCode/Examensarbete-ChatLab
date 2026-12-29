@@ -1,0 +1,73 @@
+package org.example.chatlab.service;
+
+import org.example.chatlab.entity.Conversation;
+import org.example.chatlab.entity.Message;
+import org.example.chatlab.repository.ConversationRepository;
+import org.example.chatlab.repository.MessageRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class ConversationService {
+
+    private final ConversationRepository conversationRepository;
+
+    private final MessageRepository messageRepository;
+
+    public ConversationService(ConversationRepository conversationRepository,
+                               MessageRepository messageRepository) {
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
+    }
+
+    //Skapar en ny konversation och sparar den i databasen
+    @Transactional
+    public Conversation createConversation(String title) {
+
+        Conversation conversation = new Conversation();
+        conversation.setTitle(title);
+
+        return conversationRepository.save(conversation);
+    }
+
+    // Sparar ett nytt meddelande i en befintlig konversation
+    @Transactional
+    public Message saveMessage(
+            Long conversationId,
+            String role,
+            String content,
+            String provider,
+            String model){
+
+        // Hämtar konversationen som meddelandet ska tillhöra
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Conversation Not Found!"));
+
+        Message message = new Message();
+
+        message.setConversation(conversation);
+        message.setRole(role);
+        message.setContent(content);
+        message.setProvider(provider);
+        message.setModel(model);
+
+        return messageRepository.save(message);
+
+    }
+
+    //Hämtar samtliga meddelanden från en konversation
+    @Transactional(readOnly = true)
+    public List<Message> getMessages(Long conversationId){
+
+        // Kontrollerar att konversationen existerar
+        if (!conversationRepository.existsById(conversationId)) {
+            throw new IllegalArgumentException("Conversation Not Found!");
+        }
+
+        return messageRepository.findByConversation_Id(conversationId);
+    }
+
+}
