@@ -2,6 +2,7 @@ package org.example.chatlab.controller;
 
 import jakarta.validation.Valid;
 import org.example.chatlab.dto.CreateConversationRequest;
+import org.example.chatlab.dto.MessageResponse;
 import org.example.chatlab.entity.Conversation;
 import org.example.chatlab.entity.Message;
 import org.example.chatlab.service.ConversationService;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/conversations")
@@ -30,10 +32,20 @@ public class ConversationController {
         return conversationService.createConversation(request.getTitle());
     }
 
-    // Hämtar samtliga meddelanden från en konversation
+    // Hämtar meddelanden och omvandlar dem till DTO-objekt
     @GetMapping("/{conversationId}/messages")
-    public List<Message> getMessages(@PathVariable Long conversationId) {
+    public List<MessageResponse> getMessages(@PathVariable Long conversationId) {
 
-        return conversationService.getMessages(conversationId);
+        return conversationService.getMessages(conversationId)
+                .stream()
+                .map(message -> new MessageResponse(
+                        message.getId(),
+                        message.getRole(),
+                        message.getContent(),
+                        message.getProvider(),
+                        message.getModel(),
+                        message.getCreated_at()
+                ))
+                .collect(Collectors.toList());
     }
 }
