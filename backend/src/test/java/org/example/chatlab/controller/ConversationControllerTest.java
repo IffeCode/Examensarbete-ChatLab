@@ -72,4 +72,18 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectConversationWithoutTitle() throws Exception {
+        // Arrange - förbereder en request utan title-fält
+        String requestBody = """
+            {}
+            """;
+
+        // Act & Assert - förväntar oss HTTP 400 Bad Request
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
 }
