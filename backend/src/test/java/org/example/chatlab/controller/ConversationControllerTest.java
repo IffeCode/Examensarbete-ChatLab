@@ -287,4 +287,32 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldDeleteConversationAndItsMessages() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Conversation to delete");
+
+        // Sparar ett meddelande i konversationen
+        conversationService.saveMessage(
+                conversation.getId(),
+                "user",
+                "This message should be deleted",
+                null,
+                null
+        );
+
+        // Act - raderar konversationen
+        mockMvc.perform(delete("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNoContent());
+
+        // Assert - kontrollerar att konversationen är borta
+        mockMvc.perform(get("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNotFound());
+
+        // Kontrollerar att meddelandena inte längre kan hämtas
+        mockMvc.perform(get("/api/conversations/" + conversation.getId() + "/messages"))
+                .andExpect(status().isNotFound());
+    }
+
 }
