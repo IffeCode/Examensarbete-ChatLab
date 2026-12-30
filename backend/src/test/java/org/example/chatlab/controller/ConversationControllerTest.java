@@ -404,5 +404,25 @@ public class ConversationControllerTest {
                             """.formatted(longTitle)))
                 .andExpect(status().isBadRequest());
     }
+    @Test
+    void shouldAcceptTitleWithExactly100CharactersWhenUpdatingConversation() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Original title");
+
+        // Skapar en titel med exakt 100 tecken
+        String validTitle = "a".repeat(100);
+
+        // Act & Assert - uppdateringen ska lyckas
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "%s"
+                            }
+                            """.formatted(validTitle)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value(validTitle));
+    }
 
 }
