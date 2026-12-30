@@ -276,4 +276,15 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldReturnNotFoundWhenDeletingNonExistingConversation() throws Exception {
+
+        // Arrange - använder ett ID som inte finns i databasen
+        Long nonExistingId = Long.MAX_VALUE;
+
+        // Act & Assert - förväntar HTTP 404 Not Found
+        mockMvc.perform(delete("/api/conversations/" + nonExistingId))
+                .andExpect(status().isNotFound());
+    }
+
 }
