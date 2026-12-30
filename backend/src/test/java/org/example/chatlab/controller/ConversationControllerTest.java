@@ -315,4 +315,23 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldUpdateConversationTitle() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Old title");
+
+        // Act & Assert - uppdaterar titeln
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "New title"
+                            }
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(conversation.getId()))
+                .andExpect(jsonPath("$.title").value("New title"));
+    }
+
 }
