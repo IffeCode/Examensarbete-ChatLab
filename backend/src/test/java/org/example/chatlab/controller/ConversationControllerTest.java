@@ -385,4 +385,24 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectTitleLongerThan100CharactersWhenUpdatingConversation() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Original title");
+
+        // Skapar en titel som är längre än tillåtna 100 tecken
+        String longTitle = "a".repeat(101);
+
+        // Act & Assert - försöker uppdatera med den för långa titeln
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "%s"
+                            }
+                            """.formatted(longTitle)))
+                .andExpect(status().isBadRequest());
+    }
+
 }
