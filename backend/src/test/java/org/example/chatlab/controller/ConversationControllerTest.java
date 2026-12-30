@@ -1,6 +1,8 @@
 package org.example.chatlab.controller;
 
 
+import org.example.chatlab.entity.Conversation;
+import org.example.chatlab.service.ConversationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,12 +14,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 public class ConversationControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ConversationService conversationService;
 
     @Test
     void shouldCreateConversation() throws Exception {
@@ -163,6 +171,20 @@ public class ConversationControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenConversationHasNoMessages() throws Exception {
+
+        // Arrange - skapar en konversation utan meddelanden
+        Conversation conversation = conversationService.createConversation(
+                "Empty conversation"
+        );
+
+        // Act & Assert - förväntar HTTP 200 och en tom JSON-lista
+        mockMvc.perform(get("/api/conversations/" + conversation.getId() + "/messages"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
 }
