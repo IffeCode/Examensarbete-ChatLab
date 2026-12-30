@@ -236,4 +236,19 @@ public class ConversationControllerTest {
                 .andExpect(jsonPath("$[1].model").value("openai/gpt-oss-20b"));
     }
 
+    @Test
+    void shouldReturnConversationWhenItExists() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Test conversation");
+
+        // Act & Assert - kontrollerar att konversationen returneras med metadata
+        mockMvc.perform(get("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(conversation.getId()))
+                .andExpect(jsonPath("$.title").value("Test conversation"))
+                .andExpect(jsonPath("$.createdAt").exists())
+                .andExpect(jsonPath("$.updatedAt").exists());
+    }
+
 }
