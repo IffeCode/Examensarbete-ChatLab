@@ -187,4 +187,15 @@ public class ConversationControllerTest {
                 .andExpect(content().json("[]"));
     }
 
+    @Test
+    void shouldReturnNotFoundWhenConversationDoesNotExist() throws Exception {
+
+        // Arrange - använder ett ID som inte finns i databasen
+        Long nonExistingId = Long.MAX_VALUE;
+
+        // Act & Assert - förväntar HTTP 404 Not Found
+        mockMvc.perform(get("/api/conversations/" + nonExistingId + "/messages"))
+                .andExpect(status().isNotFound());
+    }
+
 }
