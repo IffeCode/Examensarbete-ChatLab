@@ -123,4 +123,23 @@ public class ConversationControllerTest {
                 .andExpect(jsonPath("$.title").value(title));
     }
 
+    @Test
+    void shouldAcceptConversationWithLeadingAndTrailingWhitespace() throws Exception {
+        // Arrange - skapar en titel med mellanslag före och efter texten
+        String title = "  My conversation  ";
+
+        String requestBody = """
+            {
+                "title": "%s"
+            }
+            """.formatted(title);
+
+        // Act & Assert - förväntar oss HTTP 201 Created
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value(title));
+    }
+
 }
