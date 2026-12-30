@@ -142,4 +142,12 @@ public class ConversationControllerTest {
                 .andExpect(jsonPath("$.title").value(title));
     }
 
+    @Test
+    void shouldRejectRequestWithoutBody() throws Exception {
+        // Act & Assert - förväntar oss HTTP 400 Bad Request
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
 }
