@@ -466,8 +466,9 @@ public class ConversationControllerTest {
         // Arrange - skapar en konversation
         Conversation conversation = conversationService.createConversation("Original title");
 
-        // Sparar den ursprungliga skapandetiden
-        LocalDateTime originalCreatedAt = conversation.getCreatedAt();
+        // Hämtar skapandetiden med samma precision som databasen använder
+        LocalDateTime originalCreatedAt =
+                conversationService.getConversation(conversation.getId()).getCreatedAt();
 
         // Act - uppdaterar konversationens titel
         mockMvc.perform(put("/api/conversations/" + conversation.getId())
