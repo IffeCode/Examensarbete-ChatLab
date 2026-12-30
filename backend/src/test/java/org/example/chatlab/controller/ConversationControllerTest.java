@@ -86,4 +86,22 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectConversationWithTitleLongerThan100Characters() throws Exception {
+        // Arrange - skapar en titel som överskrider maxgränsen
+        String longTitle = "A".repeat(101);
+
+        String requestBody = """
+            {
+                "title": "%s"
+            }
+            """.formatted(longTitle);
+
+        // Act & Assert - förväntar oss HTTP 400 Bad Request
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
 }
