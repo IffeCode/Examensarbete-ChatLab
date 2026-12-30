@@ -351,4 +351,21 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldRejectEmptyTitleWhenUpdatingConversation() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Original title");
+
+        // Act & Assert - försöker uppdatera med en tom titel
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": ""
+                            }
+                            """))
+                .andExpect(status().isBadRequest());
+    }
+
 }
