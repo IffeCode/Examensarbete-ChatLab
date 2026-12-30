@@ -334,4 +334,21 @@ public class ConversationControllerTest {
                 .andExpect(jsonPath("$.title").value("New title"));
     }
 
+    @Test
+    void shouldReturnNotFoundWhenUpdatingNonExistingConversation() throws Exception {
+
+        // Arrange - använder ett ID som inte finns i databasen
+        Long nonExistingId = Long.MAX_VALUE;
+
+        // Act & Assert - förväntar HTTP 404 Not Found
+        mockMvc.perform(put("/api/conversations/" + nonExistingId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "New title"
+                            }
+                            """))
+                .andExpect(status().isNotFound());
+    }
+
 }
