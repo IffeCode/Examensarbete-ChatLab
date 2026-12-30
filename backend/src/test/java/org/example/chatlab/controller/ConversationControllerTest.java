@@ -10,6 +10,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -423,6 +426,37 @@ public class ConversationControllerTest {
                             """.formatted(validTitle)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value(validTitle));
+    }
+
+    @Test
+    void shouldUpdateUpdatedAtWhenConversationIsUpdated() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Original title");
+
+        // Sparar den ursprungliga tidsstämpeln
+        LocalDateTime originalUpdatedAt = conversation.getUpdatedAt();
+
+        // Väntar så att tidsstämpeln säkert hinner ändras
+        Thread.sleep(1100);
+
+        // Act - uppdaterar konversationens titel
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "Updated title"
+                            }
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated title"));
+
+        // Assert - hämtar den uppdaterade konversationen
+        Conversation updatedConversation =
+                conversationService.getConversation(conversation.getId());
+
+        // Kontrollerar att updatedAt har ändrats
+        assertTrue(updatedConversation.getUpdatedAt().isAfter(originalUpdatedAt));
     }
 
 }
