@@ -1,5 +1,7 @@
 package org.example.chatlab.controller;
 
+import jakarta.validation.Valid;
+import org.example.chatlab.dto.CreateConversationRequest;
 import org.example.chatlab.entity.Conversation;
 import org.example.chatlab.service.ConversationService;
 import org.springframework.http.HttpStatus;
@@ -16,11 +18,12 @@ public class ConversationController {
         this.conversationService = conversationService;
     }
 
+    // Skapar en ny konversation efter att requesten har validerats
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Conversation createConversation(@RequestBody Conversation conversation) {
+    public Conversation createConversation(
+            @Valid @RequestBody CreateConversationRequest request) {
 
-        // Skapar en ny konversation med den angivna titeln
-        return conversationService.createConversation(conversation.getTitle());
+        return conversationService.createConversation(request.getTitle());
     }
 }
