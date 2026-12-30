@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -457,6 +458,33 @@ public class ConversationControllerTest {
 
         // Kontrollerar att updatedAt har ändrats
         assertTrue(updatedConversation.getUpdatedAt().isAfter(originalUpdatedAt));
+    }
+
+    @Test
+    void shouldKeepCreatedAtUnchangedWhenConversationIsUpdated() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Original title");
+
+        // Sparar den ursprungliga skapandetiden
+        LocalDateTime originalCreatedAt = conversation.getCreatedAt();
+
+        // Act - uppdaterar konversationens titel
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "Updated title"
+                            }
+                            """))
+                .andExpect(status().isOk());
+
+        // Assert - hämtar den uppdaterade konversationen
+        Conversation updatedConversation =
+                conversationService.getConversation(conversation.getId());
+
+        // Kontrollerar att createdAt inte har ändrats
+        assertEquals(originalCreatedAt, updatedConversation.getCreatedAt());
     }
 
 }
