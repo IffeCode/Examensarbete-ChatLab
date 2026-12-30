@@ -198,4 +198,42 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldReturnMessagesWhenConversationContainsMessages() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation(
+                "Test conversation"
+        );
+
+        // Sparar ett användarmeddelande
+        conversationService.saveMessage(
+                conversation.getId(),
+                "user",
+                "Hello!",
+                null,
+                null
+        );
+
+        // Sparar ett AI-svar
+        conversationService.saveMessage(
+                conversation.getId(),
+                "assistant",
+                "Hello! How can I help you?",
+                "groq",
+                "openai/gpt-oss-20b"
+        );
+
+        // Act & Assert - kontrollerar att båda meddelandena returneras
+        mockMvc.perform(get("/api/conversations/" + conversation.getId() + "/messages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].role").value("user"))
+                .andExpect(jsonPath("$[0].content").value("Hello!"))
+                .andExpect(jsonPath("$[1].role").value("assistant"))
+                .andExpect(jsonPath("$[1].content").value("Hello! How can I help you?"))
+                .andExpect(jsonPath("$[1].provider").value("groq"))
+                .andExpect(jsonPath("$[1].model").value("openai/gpt-oss-20b"));
+    }
+
 }
