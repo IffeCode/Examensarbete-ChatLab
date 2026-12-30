@@ -10,11 +10,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @SpringBootTest
@@ -259,6 +258,21 @@ public class ConversationControllerTest {
 
         // Act & Assert - förväntar HTTP 404 Not Found
         mockMvc.perform(get("/api/conversations/" + nonExistingId))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldDeleteConversationWhenItExists() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation = conversationService.createConversation("Conversation to delete");
+
+        // Act & Assert - förväntar HTTP 204 No Content
+        mockMvc.perform(delete("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNoContent());
+
+        // Kontrollerar att konversationen verkligen har raderats
+        mockMvc.perform(get("/api/conversations/" + conversation.getId()))
                 .andExpect(status().isNotFound());
     }
 
