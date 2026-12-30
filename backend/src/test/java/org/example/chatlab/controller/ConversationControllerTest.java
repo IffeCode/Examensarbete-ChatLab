@@ -104,4 +104,23 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldAcceptConversationWithTitleOfExactly100Characters() throws Exception {
+        // Arrange - skapar en titel med exakt 100 tecken
+        String title = "A".repeat(100);
+
+        String requestBody = """
+            {
+                "title": "%s"
+            }
+            """.formatted(title);
+
+        // Act & Assert - förväntar oss HTTP 201 Created
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value(title));
+    }
+
 }
