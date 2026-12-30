@@ -75,4 +75,17 @@ public class ConversationService {
         return messageRepository.findByConversation_Id(conversationId);
     }
 
+    // Hämtar en konversation via dess ID
+    @Transactional(readOnly = true)
+    public Conversation getConversation(Long conversationId) {
+
+        return conversationRepository.findById(conversationId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Conversation not found!"
+                        )
+                );
+    }
+
 }

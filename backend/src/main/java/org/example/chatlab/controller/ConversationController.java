@@ -44,8 +44,15 @@ public class ConversationController {
                         message.getContent(),
                         message.getProvider(),
                         message.getModel(),
-                        message.getCreated_at()
+                        message.getCreatedAt()
                 ))
                 .collect(Collectors.toList());
     }
+
+    // Hämtar en specifik konversation via dess ID
+    @GetMapping("/{conversationId}")
+    public Conversation getConversation(@PathVariable Long conversationId) {
+        return conversationService.getConversation(conversationId);
+    }
+
 }

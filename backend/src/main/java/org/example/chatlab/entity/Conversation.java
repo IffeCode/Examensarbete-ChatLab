@@ -13,32 +13,33 @@ public class Conversation {
 
     private String title;
 
-    //Sparar den tidspunkt konversationen skapades
-    private LocalDateTime created_at;
+    // Sparar tidpunkten då konversationen skapades
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
-    //Sparar den tidspunkt konversationen senast uppdaterades
-    private LocalDateTime updated_at;
+    // Sparar tidpunkten då konversationen senast uppdaterades
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     public Conversation() {
     }
 
-    //Körs automatiskt innan en ny konversation sparas
-   @PrePersist
-   protected void onCreate() {
-        created_at = LocalDateTime.now();
-        updated_at = LocalDateTime.now();
-   }
+    // Körs automatiskt innan en ny konversation sparas
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
-    //Körs automatiskt innan en befintlig konversation uppdateras
+    // Körs automatiskt innan en befintlig konversation uppdateras
     @PreUpdate
-    protected void onUpdate(){
-        updated_at = LocalDateTime.now();
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
     public Long getId() {
         return id;
     }
-
 
     public String getTitle() {
         return title;
@@ -48,11 +49,11 @@ public class Conversation {
         this.title = title;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public LocalDateTime getUpdated_at() {
-        return updated_at;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }

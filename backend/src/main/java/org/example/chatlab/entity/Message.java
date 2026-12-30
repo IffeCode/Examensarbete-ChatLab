@@ -11,36 +11,35 @@ public class Message {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //Flera till en - flera meddelande kan till höra samma konversation
-    //LAZY - Konversationen hämtas inte varje gång ett meddelande hämtas
+    // Flera meddelanden kan tillhöra samma konversation
+    // LAZY innebär att konversationen inte hämtas automatiskt
     @ManyToOne(fetch = FetchType.LAZY)
-    //Skapar koppling via conversation_id
     @JoinColumn(name = "conversation_id", nullable = false)
     private Conversation conversation;
 
     // Anger om meddelandet kommer från användaren eller AI-agenten
     private String role;
 
-    //TEXT - get innehållet utrymme för längre AI-svar
+    // TEXT ger utrymme för längre AI-svar
     @Column(columnDefinition = "TEXT")
     private String content;
 
-    //Anger vilken AI-leverantör som genererade svaret
+    // Anger vilken AI-leverantör som genererade svaret
     private String provider;
 
-    //Anger vilken AI-modell som genererade svaret
+    // Anger vilken AI-modell som genererade svaret
     private String model;
 
     // Sparar tidpunkten då meddelandet skapades
-    private LocalDateTime created_at;
-
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     public Message() {
     }
 
     @PrePersist
     protected void onCreate() {
-        created_at = LocalDateTime.now();
+        createdAt = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -79,10 +78,6 @@ public class Message {
         this.provider = provider;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getModel() {
         return model;
     }
@@ -91,7 +86,11 @@ public class Message {
         this.model = model;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 }
