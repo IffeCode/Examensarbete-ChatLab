@@ -88,4 +88,24 @@ public class ConversationService {
                 );
     }
 
+    // Raderar en konversation och dess tillhörande meddelanden
+    @Transactional
+    public void deleteConversation(Long conversationId) {
+
+        // Kontrollerar att konversationen existerar
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Conversation not found!"
+                        )
+                );
+
+        // Raderar först alla meddelanden som tillhör konversationen
+        messageRepository.deleteAll(messageRepository.findByConversation_Id(conversationId));
+
+        // Raderar därefter konversationen
+        conversationRepository.delete(conversation);
+    }
+
 }

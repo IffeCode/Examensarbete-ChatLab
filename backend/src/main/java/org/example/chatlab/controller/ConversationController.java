@@ -55,4 +55,11 @@ public class ConversationController {
         return conversationService.getConversation(conversationId);
     }
 
+    // Raderar en konversation via dess ID
+    @DeleteMapping("/{conversationId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteConversation(@PathVariable Long conversationId) {
+        conversationService.deleteConversation(conversationId);
+    }
+
 }
