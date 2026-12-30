@@ -4,8 +4,10 @@ import org.example.chatlab.entity.Conversation;
 import org.example.chatlab.entity.Message;
 import org.example.chatlab.repository.ConversationRepository;
 import org.example.chatlab.repository.MessageRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -58,13 +60,16 @@ public class ConversationService {
 
     }
 
-    //Hämtar samtliga meddelanden från en konversation
+    // Hämtar samtliga meddelanden från en konversation
     @Transactional(readOnly = true)
-    public List<Message> getMessages(Long conversationId){
+    public List<Message> getMessages(Long conversationId) {
 
         // Kontrollerar att konversationen existerar
         if (!conversationRepository.existsById(conversationId)) {
-            throw new IllegalArgumentException("Conversation Not Found!");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Conversation not found!"
+            );
         }
 
         return messageRepository.findByConversation_Id(conversationId);
