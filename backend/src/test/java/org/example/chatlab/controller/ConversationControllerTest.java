@@ -56,4 +56,20 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectConversationWithWhitespaceOnlyTitle() throws Exception {
+        // Arrange - förbereder en request med enbart blanksteg
+        String requestBody = """
+            {
+                "title": "   "
+            }
+            """;
+
+        // Act & Assert - förväntar oss HTTP 400 Bad Request
+        mockMvc.perform(post("/api/conversations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
 }
