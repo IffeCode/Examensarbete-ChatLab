@@ -55,6 +55,19 @@ public class ConversationController {
         return conversationService.getConversation(conversationId);
     }
 
+    // Uppdaterar titeln på en befintlig konversation
+    @PutMapping("/{conversationId}")
+    public Conversation updateConversation(
+            @PathVariable Long conversationId,
+            @Valid @RequestBody CreateConversationRequest request) {
+
+        return conversationService.updateConversation(
+                conversationId,
+                request.getTitle()
+        );
+    }
+
+
     // Raderar en konversation via dess ID
     @DeleteMapping("/{conversationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

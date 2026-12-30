@@ -108,4 +108,24 @@ public class ConversationService {
         conversationRepository.delete(conversation);
     }
 
+    // Uppdaterar titeln på en befintlig konversation
+    @Transactional
+    public Conversation updateConversation(Long conversationId, String title) {
+
+        // Hämtar konversationen eller returnerar 404
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Conversation not found!"
+                        )
+                );
+
+        // Uppdaterar titeln
+        conversation.setTitle(title);
+
+        // Sparar ändringen
+        return conversationRepository.save(conversation);
+    }
+
 }
