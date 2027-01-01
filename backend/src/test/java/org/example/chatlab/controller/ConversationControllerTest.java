@@ -2,6 +2,7 @@ package org.example.chatlab.controller;
 
 
 import org.example.chatlab.entity.Conversation;
+import org.example.chatlab.entity.Message;
 import org.example.chatlab.service.ConversationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -677,6 +678,32 @@ public class ConversationControllerTest {
         );
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+    }
+
+    @Test
+    void shouldSaveMessageWithCorrectDetails() {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Test conversation");
+
+        // Act - sparar ett meddelande
+        Message savedMessage = conversationService.saveMessage(
+                conversation.getId(),
+                "user",
+                "Hello ChatLab",
+                "groq",
+                "openai/gpt-oss-20b"
+        );
+
+        // Assert - kontrollerar att meddelandets information sparades korrekt
+        assertNotNull(savedMessage.getId());
+        assertEquals("user", savedMessage.getRole());
+        assertEquals("Hello ChatLab", savedMessage.getContent());
+        assertEquals("groq", savedMessage.getProvider());
+        assertEquals("openai/gpt-oss-20b", savedMessage.getModel());
+        assertEquals(conversation.getId(), savedMessage.getConversation().getId());
+        assertNotNull(savedMessage.getCreatedAt());
     }
 
 }
