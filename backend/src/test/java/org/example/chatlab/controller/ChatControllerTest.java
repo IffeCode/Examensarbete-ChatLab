@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -67,4 +68,39 @@ class ChatControllerTest {
                 1L, "assistant", "Hello from AI", "groq", "openai/gpt-oss-20b"
         );
     }
+
+    @Test
+    void shouldReturnNotFoundWhenConversationDoesNotExist() throws Exception {
+
+        // Arrange - förbereder en provider
+        when(providerFactory.getProvider("groq")).thenReturn(aiProvider);
+        when(aiProvider.generateResponse("Hello")).thenReturn("Hello from AI");
+        when(aiProvider.getProviderName()).thenReturn("groq");
+        when(aiProvider.getModelName()).thenReturn("openai/gpt-oss-20b");
+
+        // Simulerar att konversationen inte finns
+        doThrow(new ResponseStatusException(
+                org.springframework.http.HttpStatus.NOT_FOUND,
+                "Conversation not found!"
+        )).when(conversationService).saveMessage(
+                eq(999L),
+                anyString(),
+                anyString(),
+                anyString(),
+                anyString()
+        );
+
+        // Act & Assert
+        mockMvc.perform(post("/api/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "message": "Hello",
+                                "provider": "groq",
+                                "conversationId": 999
+                            }
+                            """))
+                .andExpect(status().isNotFound());
+    }
+
 }
