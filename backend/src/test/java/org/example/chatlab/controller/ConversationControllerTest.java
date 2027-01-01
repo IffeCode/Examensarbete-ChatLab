@@ -10,9 +10,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -32,6 +34,9 @@ public class ConversationControllerTest {
 
     @Autowired
     private ConversationService conversationService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void shouldCreateConversation() throws Exception {
@@ -796,6 +801,55 @@ public class ConversationControllerTest {
                 originalCreatedAt,
                 updatedConversation.getCreatedAt()
         );
+    }
+
+    @Test
+    void shouldReturnMessagesSortedByCreatedAtAscending() {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Sorting test");
+
+        // Sparar tre meddelanden i databasen
+        Message first = conversationService.saveMessage(
+                conversation.getId(), "user", "First", "groq", "test-model"
+        );
+
+        Message second = conversationService.saveMessage(
+                conversation.getId(), "assistant", "Second", "groq", "test-model"
+        );
+
+        Message third = conversationService.saveMessage(
+                conversation.getId(), "user", "Third", "ollama", "test-model"
+        );
+
+        // Tilldelar tidsstämplar i omvänd ordning mot insättningsordningen
+        LocalDateTime baseTime = LocalDateTime.of(2027, 1, 1, 10, 0);
+
+        jdbcTemplate.update(
+                "UPDATE message SET created_at = ? WHERE id = ?",
+                Timestamp.valueOf(baseTime.plusMinutes(2)), first.getId()
+        );
+
+        jdbcTemplate.update(
+                "UPDATE message SET created_at = ? WHERE id = ?",
+                Timestamp.valueOf(baseTime.plusMinutes(1)), second.getId()
+        );
+
+        jdbcTemplate.update(
+                "UPDATE message SET created_at = ? WHERE id = ?",
+                Timestamp.valueOf(baseTime), third.getId()
+        );
+
+        // Act - hämtar meddelandena
+        List<Message> messages =
+                conversationService.getMessages(conversation.getId());
+
+        // Assert - tidigaste meddelandet ska komma först
+        assertEquals(3, messages.size());
+        assertEquals("Third", messages.get(0).getContent());
+        assertEquals("Second", messages.get(1).getContent());
+        assertEquals("First", messages.get(2).getContent());
     }
 
 }
