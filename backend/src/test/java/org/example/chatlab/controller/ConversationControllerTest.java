@@ -518,4 +518,21 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectUpdateWithoutTitle() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Original title");
+
+        // Act & Assert - skickar JSON utan title
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                            }
+                            """))
+                .andExpect(status().isBadRequest());
+    }
+
 }
