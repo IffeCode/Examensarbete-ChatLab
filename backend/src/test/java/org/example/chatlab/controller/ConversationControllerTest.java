@@ -7,13 +7,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -656,6 +657,26 @@ public class ConversationControllerTest {
         // Assert - konversationen och dess meddelanden ska inte längre finnas
         mockMvc.perform(get("/api/conversations/" + conversation.getId() + "/messages"))
                 .andExpect(status().isNotFound());
+    }
+    @Test
+    void shouldThrowNotFoundWhenSavingMessageToNonExistingConversation() {
+
+        // Arrange - använder ett konversations-ID som inte finns
+        Long nonExistingConversationId = -1L;
+
+        // Act & Assert - förväntar sig HTTP 404
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> conversationService.saveMessage(
+                        nonExistingConversationId,
+                        "user",
+                        "Hello",
+                        "groq",
+                        "test-model"
+                )
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 
 }
