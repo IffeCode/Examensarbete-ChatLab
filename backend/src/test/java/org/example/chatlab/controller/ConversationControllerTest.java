@@ -501,4 +501,21 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldRejectMalformedJsonWhenUpdatingConversation() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Original title");
+
+        // Act & Assert - skickar felaktig JSON
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "Updated title"
+                            """))
+                .andExpect(status().isBadRequest());
+    }
+
 }
