@@ -573,4 +573,26 @@ public class ConversationControllerTest {
                         )));
     }
 
+    @Test
+    void shouldReturnConversationsOrderedByLatestUpdate() throws Exception {
+
+        // Arrange - skapar två konversationer
+        Conversation firstConversation =
+                conversationService.createConversation("First conversation");
+
+        conversationService.createConversation("Second conversation");
+
+        // Uppdaterar den första konversationen så att den blir senast ändrad
+        conversationService.updateConversation(
+                firstConversation.getId(),
+                "Updated first conversation"
+        );
+
+        // Act & Assert - kontrollerar att senast uppdaterade visas först
+        mockMvc.perform(get("/api/conversations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id")
+                        .value(firstConversation.getId().intValue()));
+    }
+
 }
