@@ -774,7 +774,9 @@ public class ConversationControllerTest {
         Conversation conversation =
                 conversationService.createConversation("CreatedAt test");
 
-        LocalDateTime originalCreatedAt = conversation.getCreatedAt();
+        // Hämtar tidsstämpeln från databasen för korrekt precision
+        LocalDateTime originalCreatedAt =
+                conversationService.getConversation(conversation.getId()).getCreatedAt();
 
         // Act - sparar ett meddelande
         conversationService.saveMessage(
