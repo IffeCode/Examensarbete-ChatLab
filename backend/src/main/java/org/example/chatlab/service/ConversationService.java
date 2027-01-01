@@ -43,12 +43,15 @@ public class ConversationService {
             String provider,
             String model){
 
-        // Hämtar konversationen som meddelandet ska tillhöra
+        // Kontrollerar att konversationen finns innan meddelandet sparas
         Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Conversation Not Found!"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Conversation not found!"
+                ));
 
         Message message = new Message();
+
 
         message.setConversation(conversation);
         message.setRole(role);
