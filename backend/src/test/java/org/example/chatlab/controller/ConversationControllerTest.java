@@ -767,4 +767,33 @@ public class ConversationControllerTest {
         assertTrue(updatedConversation.getUpdatedAt().isAfter(originalUpdatedAt));
     }
 
+    @Test
+    void shouldKeepCreatedAtUnchangedWhenMessageIsSaved() {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("CreatedAt test");
+
+        LocalDateTime originalCreatedAt = conversation.getCreatedAt();
+
+        // Act - sparar ett meddelande
+        conversationService.saveMessage(
+                conversation.getId(),
+                "user",
+                "Hello",
+                "groq",
+                "test-model"
+        );
+
+        // Hämtar konversationen på nytt
+        Conversation updatedConversation =
+                conversationService.getConversation(conversation.getId());
+
+        // Assert - createdAt ska vara oförändrad
+        assertEquals(
+                originalCreatedAt,
+                updatedConversation.getCreatedAt()
+        );
+    }
+
 }
