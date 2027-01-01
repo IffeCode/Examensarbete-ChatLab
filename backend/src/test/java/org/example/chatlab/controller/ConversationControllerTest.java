@@ -746,11 +746,13 @@ public class ConversationControllerTest {
     @Test
     void shouldUpdateConversationTimestampWhenMessageIsSaved() throws InterruptedException {
 
-        // Arrange - skapar en konversation och hämtar dess ursprungliga tidsstämpel
+        // Arrange - skapar en konversation
         Conversation conversation =
                 conversationService.createConversation("Timestamp test");
 
-        LocalDateTime originalUpdatedAt = conversation.getUpdatedAt();
+        // Hämtar den ursprungliga tidsstämpeln från databasen
+        LocalDateTime originalUpdatedAt =
+                conversationService.getConversation(conversation.getId()).getUpdatedAt();
 
         // Väntar så att tidsstämpeln säkert kan skilja sig
         Thread.sleep(1100);

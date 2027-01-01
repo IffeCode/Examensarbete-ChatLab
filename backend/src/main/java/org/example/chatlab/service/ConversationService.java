@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -62,7 +63,8 @@ public class ConversationService {
         // Sparar meddelandet
         Message savedMessage = messageRepository.save(message);
 
-        // Uppdaterar konversationens tidsstämpel när ett nytt meddelande sparas
+// Uppdaterar konversationens tidsstämpel när ett nytt meddelande sparas
+        conversation.setUpdatedAt(LocalDateTime.now());
         conversationRepository.save(conversation);
 
         return savedMessage;
