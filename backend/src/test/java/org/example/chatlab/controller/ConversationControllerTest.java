@@ -614,4 +614,20 @@ public class ConversationControllerTest {
                         + conversation.getId() + ")].updatedAt").exists());
     }
 
+    @Test
+    void shouldDeleteConversationWithoutMessages() throws Exception {
+
+        // Arrange - skapar en konversation utan meddelanden
+        Conversation conversation =
+                conversationService.createConversation("Empty conversation");
+
+        // Act & Assert - raderar konversationen
+        mockMvc.perform(delete("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNoContent());
+
+        // Kontrollerar att konversationen inte längre finns
+        mockMvc.perform(get("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNotFound());
+    }
+
 }
