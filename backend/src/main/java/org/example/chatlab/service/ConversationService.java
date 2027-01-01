@@ -80,7 +80,7 @@ public class ConversationService {
             );
         }
 
-        return messageRepository.findByConversation_Id(conversationId);
+        return messageRepository.findByConversation_IdOrderByCreatedAtAsc(conversationId);
     }
 
     // Hämtar en konversation via dess ID
