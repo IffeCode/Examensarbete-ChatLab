@@ -595,4 +595,23 @@ public class ConversationControllerTest {
                         .value(firstConversation.getId().intValue()));
     }
 
+    @Test
+    void shouldReturnConversationMetadataForAllConversations() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Metadata test");
+
+        // Act & Assert - kontrollerar att metadata returneras
+        mockMvc.perform(get("/api/conversations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == "
+                        + conversation.getId() + ")].title")
+                        .value(org.hamcrest.Matchers.hasItem("Metadata test")))
+                .andExpect(jsonPath("$[?(@.id == "
+                        + conversation.getId() + ")].createdAt").exists())
+                .andExpect(jsonPath("$[?(@.id == "
+                        + conversation.getId() + ")].updatedAt").exists());
+    }
+
 }
