@@ -35,8 +35,6 @@ public class ChatController {
 
         AIProvider provider = providerFactory.getProvider(chatRequest.getProvider());
 
-        String response = provider.generateResponse(chatRequest.getMessage());
-
         // Sparar användarens meddelande i konversationen
         conversationService.saveMessage(
                 chatRequest.getConversationId(),
@@ -45,6 +43,10 @@ public class ChatController {
                 provider.getProviderName(),
                 provider.getModelName()
         );
+
+
+        String response = provider.generateResponse(chatRequest.getMessage());
+
 
         // Sparar AI:ns svar i konversationen
         conversationService.saveMessage(
