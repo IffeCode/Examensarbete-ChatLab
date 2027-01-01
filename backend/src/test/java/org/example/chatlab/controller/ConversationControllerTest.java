@@ -554,4 +554,21 @@ public class ConversationControllerTest {
                 .andExpect(jsonPath("$.title").value("  Updated title  "));
     }
 
+    // Frontend test
+
+    @Test
+    void shouldReturnAllConversations() throws Exception {
+
+        // Arrange - skapar två konversationer
+        conversationService.createConversation("First conversation");
+        conversationService.createConversation("Second conversation");
+
+        // Act & Assert - hämtar alla konversationer
+        mockMvc.perform(get("/api/conversations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").exists())
+                .andExpect(jsonPath("$[1].title").exists());
+    }
+
 }
