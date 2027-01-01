@@ -488,4 +488,17 @@ public class ConversationControllerTest {
         assertEquals(originalCreatedAt, updatedConversation.getCreatedAt());
     }
 
+    @Test
+    void shouldRejectUpdateWithoutRequestBody() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Original title");
+
+        // Act & Assert - försöker uppdatera utan request body
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
 }
