@@ -59,8 +59,13 @@ public class ConversationService {
         message.setProvider(provider);
         message.setModel(model);
 
-        return messageRepository.save(message);
+        // Sparar meddelandet
+        Message savedMessage = messageRepository.save(message);
 
+        // Uppdaterar konversationens tidsstämpel när ett nytt meddelande sparas
+        conversationRepository.save(conversation);
+
+        return savedMessage;
     }
 
     // Hämtar samtliga meddelanden från en konversation
