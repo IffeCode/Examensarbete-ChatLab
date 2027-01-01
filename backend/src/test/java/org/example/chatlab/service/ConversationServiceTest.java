@@ -7,10 +7,7 @@ import org.example.chatlab.repository.MessageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import org.example.chatlab.entity.Message;
-
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,12 +62,11 @@ public class ConversationServiceTest {
 
         // Arrange - förbereder en befintlig konversation
         Long conversationId = 1L;
-        Conversation conversation = new Conversation();
 
         when(conversationRepository.existsById(conversationId))
                 .thenReturn(true);
 
-        when(messageRepository.findByConversation_Id(conversationId))
+        when(messageRepository.findByConversation_IdOrderByCreatedAtAsc(conversationId))
                 .thenReturn(List.of());
 
         // Act - hämtar meddelandena
@@ -81,6 +77,6 @@ public class ConversationServiceTest {
 
         // Kontrollerar att repository använder sortering på createdAt ASC
         verify(messageRepository, times(1))
-                .findByConversation_Id(conversationId);
+                .findByConversation_IdOrderByCreatedAtAsc(conversationId);
     }
 }
