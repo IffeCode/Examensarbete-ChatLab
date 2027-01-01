@@ -566,9 +566,11 @@ public class ConversationControllerTest {
         // Act & Assert - hämtar alla konversationer
         mockMvc.perform(get("/api/conversations"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").exists())
-                .andExpect(jsonPath("$[1].title").exists());
+                .andExpect(jsonPath("$[*].title",
+                        org.hamcrest.Matchers.hasItems(
+                                "First conversation",
+                                "Second conversation"
+                        )));
     }
 
 }
