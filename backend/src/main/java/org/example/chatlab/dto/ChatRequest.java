@@ -1,6 +1,7 @@
 package org.example.chatlab.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -19,6 +20,9 @@ public class ChatRequest {
     @Pattern(regexp = "(?i)^(ollama|groq)$",
             message = "Provider must be either ollama or groq!")
     private String provider;
+
+    @NotNull(message = "Conversation ID cannot be empty!")
+    private Long conversationId;
 
 
     // Tom konstruktor som behövs för att Spring ska kunna skapa objektet från JSON.
@@ -45,5 +49,13 @@ public class ChatRequest {
 
     public void setProvider(String provider) {
         this.provider = provider;
+    }
+
+    public Long getConversationId() {
+        return conversationId;
+    }
+
+    public void setConversationId(Long conversationId) {
+        this.conversationId = conversationId;
     }
 }
