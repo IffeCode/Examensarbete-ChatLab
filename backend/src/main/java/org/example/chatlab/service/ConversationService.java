@@ -128,4 +128,11 @@ public class ConversationService {
         return conversationRepository.save(conversation);
     }
 
+    @Transactional(readOnly = true)
+    public List<Conversation> getAllConversations() {
+
+        // Hämtar alla konversationer med senast uppdaterade först
+        return conversationRepository.findAllByOrderByUpdatedAtDesc();
+    }
+
 }

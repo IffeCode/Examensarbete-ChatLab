@@ -55,6 +55,13 @@ public class ConversationController {
         return conversationService.getConversation(conversationId);
     }
 
+    @GetMapping
+    public List<Conversation> getAllConversations() {
+
+        // Hämtar samtliga konversationer
+        return conversationService.getAllConversations();
+    }
+
     // Uppdaterar titeln på en befintlig konversation
     @PutMapping("/{conversationId}")
     public Conversation updateConversation(
