@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -704,6 +705,37 @@ public class ConversationControllerTest {
         assertEquals("openai/gpt-oss-20b", savedMessage.getModel());
         assertEquals(conversation.getId(), savedMessage.getConversation().getId());
         assertNotNull(savedMessage.getCreatedAt());
+    }
+
+    @Test
+    void shouldReturnMessagesInCreationOrder() {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Message order test");
+
+        // Sparar tre meddelanden i följd
+        conversationService.saveMessage(
+                conversation.getId(), "user", "First", "groq", "test-model"
+        );
+
+        conversationService.saveMessage(
+                conversation.getId(), "assistant", "Second", "groq", "test-model"
+        );
+
+        conversationService.saveMessage(
+                conversation.getId(), "user", "Third", "ollama", "test-model"
+        );
+
+        // Act - hämtar meddelandena
+        List<Message> messages =
+                conversationService.getMessages(conversation.getId());
+
+        // Assert - kontrollerar antal och ordning
+        assertEquals(3, messages.size());
+        assertEquals("First", messages.get(0).getContent());
+        assertEquals("Second", messages.get(1).getContent());
+        assertEquals("Third", messages.get(2).getContent());
     }
 
 }
