@@ -630,4 +630,32 @@ public class ConversationControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void shouldDeleteAllMessagesWhenConversationIsDeleted() throws Exception {
+
+        // Arrange - skapar en konversation med flera meddelanden
+        Conversation conversation =
+                conversationService.createConversation("Conversation with messages");
+
+        conversationService.saveMessage(
+                conversation.getId(), "user", "First message", "groq", "test-model"
+        );
+
+        conversationService.saveMessage(
+                conversation.getId(), "assistant", "First response", "groq", "test-model"
+        );
+
+        conversationService.saveMessage(
+                conversation.getId(), "user", "Second message", "ollama", "test-model"
+        );
+
+        // Act - raderar konversationen
+        mockMvc.perform(delete("/api/conversations/" + conversation.getId()))
+                .andExpect(status().isNoContent());
+
+        // Assert - konversationen och dess meddelanden ska inte längre finnas
+        mockMvc.perform(get("/api/conversations/" + conversation.getId() + "/messages"))
+                .andExpect(status().isNotFound());
+    }
+
 }
