@@ -101,6 +101,9 @@ class ChatControllerTest {
                             }
                             """))
                 .andExpect(status().isNotFound());
+
+        // Kontrollerar att AI:n inte anropas när konversationen saknas
+        verify(aiProvider, never()).generateResponse(anyString());
     }
 
 }
