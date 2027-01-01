@@ -738,4 +738,33 @@ public class ConversationControllerTest {
         assertEquals("Third", messages.get(2).getContent());
     }
 
+    @Test
+    void shouldUpdateConversationTimestampWhenMessageIsSaved() throws InterruptedException {
+
+        // Arrange - skapar en konversation och hämtar dess ursprungliga tidsstämpel
+        Conversation conversation =
+                conversationService.createConversation("Timestamp test");
+
+        LocalDateTime originalUpdatedAt = conversation.getUpdatedAt();
+
+        // Väntar så att tidsstämpeln säkert kan skilja sig
+        Thread.sleep(1100);
+
+        // Act - sparar ett nytt meddelande
+        conversationService.saveMessage(
+                conversation.getId(),
+                "user",
+                "Hello",
+                "groq",
+                "test-model"
+        );
+
+        // Hämtar konversationen på nytt från databasen
+        Conversation updatedConversation =
+                conversationService.getConversation(conversation.getId());
+
+        // Assert - kontrollerar att updatedAt har ändrats
+        assertTrue(updatedConversation.getUpdatedAt().isAfter(originalUpdatedAt));
+    }
+
 }
