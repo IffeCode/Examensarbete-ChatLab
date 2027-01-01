@@ -535,4 +535,23 @@ public class ConversationControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void shouldAcceptTitleWithSurroundingWhitespaceWhenUpdatingConversation() throws Exception {
+
+        // Arrange - skapar en konversation
+        Conversation conversation =
+                conversationService.createConversation("Original title");
+
+        // Act & Assert - uppdaterar med blanksteg runt titeln
+        mockMvc.perform(put("/api/conversations/" + conversation.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "title": "  Updated title  "
+                            }
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("  Updated title  "));
+    }
+
 }
