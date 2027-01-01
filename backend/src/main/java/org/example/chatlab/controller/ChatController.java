@@ -6,6 +6,7 @@ import org.example.chatlab.dto.ChatRequest;
 import org.example.chatlab.dto.ChatResponse;
 import org.example.chatlab.provider.AIProvider;
 import org.example.chatlab.provider.AIProviderFactory;
+import org.example.chatlab.service.ConversationService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,9 +19,15 @@ public class ChatController {
     //Ansvarar för att välja rätt AI-levenratör
     private final AIProviderFactory providerFactory;
 
-    //Injicerar fabriken automatiskt via konstruktorn
-    public ChatController(AIProviderFactory providerFactory) {
+    private final ConversationService conversationService;
+
+    // Injicerar fabriken och konversationstjänsten via konstruktorn
+    public ChatController(
+            AIProviderFactory providerFactory,
+            ConversationService conversationService
+    ) {
         this.providerFactory = providerFactory;
+        this.conversationService = conversationService;
     }
 
     @PostMapping
@@ -29,6 +36,24 @@ public class ChatController {
         AIProvider provider = providerFactory.getProvider(chatRequest.getProvider());
 
         String response = provider.generateResponse(chatRequest.getMessage());
+
+        // Sparar användarens meddelande i konversationen
+        conversationService.saveMessage(
+                chatRequest.getConversationId(),
+                "user",
+                chatRequest.getMessage(),
+                provider.getProviderName(),
+                provider.getModelName()
+        );
+
+        // Sparar AI:ns svar i konversationen
+        conversationService.saveMessage(
+                chatRequest.getConversationId(),
+                "assistant",
+                response,
+                provider.getProviderName(),
+                provider.getModelName()
+        );
 
         return new ChatResponse(
                 response,
